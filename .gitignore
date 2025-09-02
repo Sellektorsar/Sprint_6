@@ -1,0 +1,46 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Pytest caches
+.pytest_cache/
+
+# Coverage / test reports
+.coverage*
+htmlcov/
+reports/
+coverage/
+
+# Allure results (generated)
+allure-results/
+allure_results/
+.allure/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build / packaging
+*.egg-info/
+dist/
+build/
+
+# Logs and caches
+*.log
+.cache/
+.mypy_cache/
+
+# Drivers / binaries (recommend not to commit)
+geckodriver.exe
+
+# Jupyter
+.ipynb_checkpoints/
