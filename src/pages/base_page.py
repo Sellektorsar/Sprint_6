@@ -42,7 +42,11 @@ class BasePage:
     @allure.step("Клик по элементу: {locator}")
     def click(self, locator: Locator, timeout: Optional[int] = None):
         el = self.wait_until_clickable(locator, timeout)
-        el.click()
+        try:
+            el.click()
+        except Exception:
+            # Фолбэк на JS-клик, если обычный клик не сработал (оверлеи/анимации)
+            self.execute_script("arguments[0].click();", el)
 
     @allure.step("Ввести текст '{text}' в элемент: {locator}")
     def input_text(self, locator: Locator, text: str, clear: bool = False, timeout: Optional[int] = None):
@@ -76,13 +80,54 @@ class BasePage:
     @allure.step("Прокрутить до элемента: {locator}")
     def scroll_to(self, locator: Locator, timeout: Optional[int] = None) -> WebElement:
         el = self.wait_until_present(locator, timeout)
-        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+        self.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
         return el
 
     @allure.step("Получить текст элемента: {locator}")
     def get_text(self, locator: Locator, timeout: Optional[int] = None) -> str:
         el = self.wait_until_visible(locator, timeout)
         return (el.text or "").strip()
+
+    @allure.step("Выполнить JS: {script}")
+    def execute_script(self, script: str, *args):
+        return self.driver.execute_script(script, *args)
+
+    @allure.step("Прокрутить страницу в самый низ")
+    def scroll_to_bottom(self):
+        self.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+
+    @allure.step("Прокрутить страницу в самый верх")
+    def scroll_to_top(self):
+        self.execute_script("window.scrollTo(0, 0);")
+
+    @allure.step("Прокрутить элемент в область видимости")
+    def scroll_element_into_view(self, el: WebElement):
+        self.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+
+    @allure.step("Клик по переданному элементу")
+    def click_element(self, el: WebElement):
+        try:
+            el.click()
+        except Exception:
+            self.execute_script("arguments[0].click();", el)
+
+    @allure.step("Текущий URL страницы")
+    def get_current_url(self) -> str:
+        return self.driver.current_url
+
+    @allure.step("Дескрипторы открытых окон/вкладок")
+    def get_window_handles(self) -> List[str]:
+        return list(self.driver.window_handles)
+
+    @allure.step("Переключиться на последнюю открытую вкладку")
+    def switch_to_last_tab(self):
+        handles = self.get_window_handles()
+        if handles:
+            self.driver.switch_to.window(handles[-1])
+
+    @allure.step("Скриншот страницы (PNG)")
+    def get_screenshot_png(self) -> bytes:
+        return self.driver.get_screenshot_as_png()
 
     # ---------- Common actions (из общих элементов) ----------
     @allure.step("Принять куки, если баннер есть")
@@ -107,12 +152,12 @@ class BasePage:
             el.click()
         except Exception:
             # Fallback на JS-клик по элементу
-            self.driver.execute_script("arguments[0].click();", el)
+            self.execute_script("arguments[0].click();", el)
         # Ждём появления новой вкладки, иначе подстрахуемся явным открытием
         try:
             self._wait(5).until(lambda d: len(d.window_handles) > len(existing_handles))
         except Exception:
-            self.driver.execute_script("window.open(arguments[0], '_blank');", href)
+            self.execute_script("window.open(arguments[0], '_blank');", href)
         # Переключаемся на новую вкладку и убеждаемся, что это не about:blank
         new_handles = [h for h in self.driver.window_handles if h not in existing_handles]
         if new_handles:

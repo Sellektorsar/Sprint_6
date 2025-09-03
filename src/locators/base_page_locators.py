@@ -9,5 +9,5 @@ class BasePageLocators:
     TO_TOP_BUTTON = (By.CSS_SELECTOR, "button.to-top, .ToTop_button, [data-testid='to-top']")
 
     # Логотипы (часто доступны на нескольких страницах)
-    LOGO_SCOOTER = (By.XPATH, "//a[contains(@class,'Header_LogoScooter')]")
+    LOGO_SCOOTER = (By.CSS_SELECTOR, "[class*='Header_LogoScooter']")
     LOGO_YANDEX = (By.XPATH, "//a[contains(@class,'Header_LogoYandex')]")

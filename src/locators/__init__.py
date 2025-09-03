@@ -1,0 +1,3 @@
+from .base_page_locators import BasePageLocators
+from .main_page_locators import MainPageLocators
+from .order_page_locators import OrderPageLocators

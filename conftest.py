@@ -1,18 +1,20 @@
 import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+
 import pytest
 from selenium import webdriver
 from selenium.webdriver.firefox.service import Service as FirefoxService
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
-import random
-from faker import Faker
 
-
-DEFAULT_BASE_URL = "https://qa-scooter.praktikum-services.ru/"
+from urls import DEFAULT_BASE_URL
+from helpers import generate_user_data, generate_rent_data
 
 
 @pytest.fixture(scope="session")
 def base_url():
-    return os.environ.get("BASE_URL", DEFAULT_BASE_URL)
+    raw = os.environ.get("BASE_URL", DEFAULT_BASE_URL)
+    return raw.strip().rstrip("/")
 
 
 @pytest.fixture(scope="session")
@@ -40,46 +42,10 @@ def driver():
 @pytest.fixture()
 def user_data():
     """Генерация персональных данных пользователя (ru_RU)."""
-    fake = Faker("ru_RU")
-    first_name = fake.first_name()
-    last_name = fake.last_name()
-    # Адрес: только улица и номер дома (без города и квартиры)
-    street = fake.street_name()
-    house = fake.building_number()
-    address = f"ул. {street}, д. {house}"
-    # Выбираем валидную станцию метро из списка, который точно есть в выпадающем списке
-    valid_metro = [
-        "Сокольники",
-        "ВДНХ",
-        "Тверская",
-        "Кузнецкий мост",
-        "Преображенская площадь",
-        "Чистые пруды",
-        "Парк культуры",
-    ]
-    metro = random.choice(valid_metro)
-    # Генерируем мобильный номер в формате +7XXXXXXXXXX (11 цифр после +)
-    phone = "+79" + "".join(str(random.randint(0, 9)) for _ in range(9))
-    return {
-        "first_name": first_name,
-        "last_name": last_name,
-        "address": address,
-        "metro": metro,
-        "phone": phone,
-    }
+    return generate_user_data()
 
 
 @pytest.fixture()
 def rent_data():
     """Генерация параметров аренды: дата в ближайшие 2 недели, срок, цвет, комментарий."""
-    fake = Faker("ru_RU")
-    date_str = fake.date_between(start_date="+1d", end_date="+14d").strftime("%d.%m.%Y")
-    duration = random.choice(["сутки", "двое суток"])  
-    color = random.choice(["black", "grey"])  
-    comment = fake.sentence(nb_words=6)
-    return {
-        "date": date_str,
-        "duration": duration,
-        "color": color,
-        "comment": comment,
-    }
+    return generate_rent_data()

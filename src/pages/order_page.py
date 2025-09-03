@@ -59,11 +59,11 @@ class OrderPage(BasePage):
                     target = el
             target = target or buttons[-1]
             try:
-                self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", target)
+                self.execute_script("arguments[0].scrollIntoView({block: 'center'});", target)
                 target.click()
             except WebDriverException:
                 # Фоллбек через JS-метод клика, если обычный клик не сработал из-за перекрытия/анимации
-                self.driver.execute_script("arguments[0].click();", target)
+                self.execute_script("arguments[0].click();", target)
         else:
             # на крайний случай используем базовый клик по локатору
             self.scroll_to(OrderPageLocators.ORDER_SUBMIT)
@@ -78,10 +78,33 @@ class OrderPage(BasePage):
             # Резервная попытка: дождаться появления и кликнуть через JS
             el = self.wait_until_present(OrderPageLocators.CONFIRM_YES, timeout=5)
             try:
-                self.driver.execute_script("arguments[0].click();", el)
+                self.execute_script("arguments[0].click();", el)
             except WebDriverException:
                 # если даже JS не сработал — пробросим исключение дальше
                 raise
 
     def is_success_modal_visible(self) -> bool:
         return self.is_visible(OrderPageLocators.SUCCESS_HEADER, timeout=20)
+
+    # ----------------- Совместимость с тестами -----------------
+    @allure.step("Шаг 1: заполнить корректные данные клиента и перейти далее")
+    def fill_step_one(self):
+        # Используем стабильные валидные значения, подходящие под требования формы
+        self.fill_personal_info(
+            first_name="Иван",
+            last_name="Иванов",
+            address="ул. Пушкина, д. 10",
+            metro="Сокольники",
+            phone="+79990000000",
+        )
+        self.go_next()
+
+    @allure.step("Шаг 2: заполнить параметры аренды и отправить заказ")
+    def fill_step_two(self):
+        self.fill_rent_info(
+            date="01.12.2030",  # валидная будущая дата; конкретное значение не проверяется тестом
+            duration="сутки",
+            color="black",
+            comment="",
+        )
+        self.submit_order()
